@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: edutrack_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: EduTrackDb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: EduTrack.Api/Dockerfile
+    container_name: edutrack_api
+    ports:
+      - "5000:80"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=EduTrackDb;Username=postgres;Password=postgres
+      - Jwt__Key=ThisIsASafeKeyForDevelopmentOnly_Need32Chars
+      - Jwt__Issuer=EduTrackApi
+      - Jwt__Audience=EduTrackStudents
+    depends_on:
+      - postgres
+
+  web:
+    build:
+      context: .
+      dockerfile: EduTrack.Web/Dockerfile
+    container_name: edutrack_web
+    ports:
+      - "5001:80"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=EduTrackDb;Username=postgres;Password=postgres
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./EduTrack.Frontend
+      dockerfile: Dockerfile
+    container_name: edutrack_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

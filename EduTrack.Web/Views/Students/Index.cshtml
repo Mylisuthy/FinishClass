@@ -1,0 +1,42 @@
+@model IEnumerable<EduTrack.Domain.Entities.Student>
+@{
+    ViewData["Title"] = "Students List";
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Students Directory</h2>
+    <div>
+        <a asp-action="Create" class="btn btn-primary">New Student</a>
+        <a asp-action="Import" class="btn btn-success">Import Excel</a>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Program</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.FullName</td>
+                <td>@student.Email</td>
+                <td>@student.AcademicProgram?.Name ?? "-"</td>
+                <td>@student.Status</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-sm btn-info">Edit</a>
+                    <a asp-action="DownloadPdf" asp-route-id="@student.Id" class="btn btn-sm btn-secondary">PDF</a>
+                    <form asp-action="Delete" asp-route-id="@student.Id" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Del</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Total Students</div>
+            <div class="card-body">
+                <h5 class="card-title">@ViewBag.TotalStudents</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Active Students</div>
+            <div class="card-body">
+                <h5 class="card-title">@ViewBag.ActiveStudents</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Virtual Students</div>
+            <div class="card-body">
+                <h5 class="card-title">@ViewBag.VirtualStudents</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                AI Assistant
+            </div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input type="text" id="aiQuery" class="form-control" placeholder="Ask something (e.g. 'How many active students?')">
+                    <button class="btn btn-outline-secondary" type="button" onclick="askAi()">Ask</button>
+                </div>
+                <div id="aiResponse" class="alert alert-secondary" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function askAi() {
+        const query = document.getElementById('aiQuery').value;
+        const responseDiv = document.getElementById('aiResponse');
+        
+        try {
+            const res = await fetch('/Home/AskAi', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'query=' + encodeURIComponent(query)
+            });
+            const data = await res.json();
+            
+            responseDiv.innerText = data.response;
+            responseDiv.style.display = 'block';
+            responseDiv.classList.remove('alert-danger');
+            responseDiv.classList.add('alert-success');
+        } catch (e) {
+            responseDiv.innerText = "Error querying AI";
+            responseDiv.style.display = 'block';
+            responseDiv.classList.add('alert-danger');
+        }
+    }
+</script>
